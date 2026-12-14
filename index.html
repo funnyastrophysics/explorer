@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>탐구 주제 탐색기</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --sub:#5b6474; --line:#e2e5ea;
+  --acc:#0f7b7b; --acc-soft:#e3f2f1; --phy:#c2410c; --phy-soft:#fdeee5;
+  --mark:#fff2a8; --chip:#eef0f3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#14171c; --card:#1d2128; --ink:#e8eaee; --sub:#9aa3b2; --line:#2e3440;
+    --acc:#4fc3c0; --acc-soft:#173332; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
+}
+:root[data-theme="dark"]{ --bg:#14171c; --card:#1d2128; --ink:#e8eaee; --sub:#9aa3b2; --line:#2e3440;
+    --acc:#4fc3c0; --acc-soft:#173332; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+header h1{font-size:22px;margin:4px 0 2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.brand{border:0;background:none;color:var(--ink);font-size:18px;font-weight:800;padding:4px 0;cursor:pointer}
+.bar .right{display:flex;gap:6px}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.pill.on{border-color:#d4a017;color:#8a6500;font-weight:700}
+.ask{font-size:clamp(24px,6vw,30px);font-weight:500;text-align:center;margin:clamp(36px,9vh,80px) 0 18px;letter-spacing:-.02em}
+.rows{margin-top:14px}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:17px;padding:16px 6px;cursor:pointer;text-align:left}
+.row span{color:var(--sub);font-size:20px}
+.row small{color:var(--sub);font-size:14px;margin-left:auto;margin-right:12px}
+.row.sub{font-size:16px;padding:13px 6px 13px 16px}
+.rowhead{font-weight:700;font-size:15px;color:var(--sub);padding:18px 6px 4px}
+.small{font-size:13px;color:var(--sub);text-align:center;margin:18px 0 0}
+.note2{margin-top:36px}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px}
+.back{border:0;background:none;color:var(--acc);font-size:15px;padding:6px 0;cursor:pointer}
+.rtop .tabs{margin:0;flex:none}
+.rtop .tabs button{flex:none;padding:6px 14px;font-size:14px}
+.theme{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+header p{margin:0;color:var(--sub);font-size:14px}
+header p.note{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--acc-soft);color:var(--ink);
+  font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px}
+.is-home .search{position:static;padding:0}
+.is-home .search input{font-size:17px;padding:15px 20px;border-radius:999px}
+.search input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--acc)}
+.tabs{display:flex;gap:6px;margin:6px 0 4px}
+.tabs button{flex:1;padding:9px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  color:var(--sub);font-size:15px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-top:4px}
+.fbox summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font-weight:700;list-style:none}
+.fbox summary::-webkit-details-marker{display:none}
+.fbox summary::after{content:'▾';color:var(--sub);margin-left:6px}
+.fbox[open] summary::after{content:'▴'}
+.fs-r{color:var(--acc);font-weight:600;font-size:14px;text-align:right;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fend{text-align:right;padding:10px 0 12px}
+.fend button{border:0;background:none;color:var(--acc);font-size:14px;cursor:pointer;padding:0}
+.tools{display:flex;gap:6px;margin-top:10px}
+.tools button{flex:1;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+.tools button.on{border-color:#d4a017;background:#fff6d6;color:#8a6500;font-weight:700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tools button.on{background:#3a3010;color:#f5c842}}
+:root[data-theme="dark"] .tools button.on{background:#3a3010;color:#f5c842}
+.acts{display:flex;gap:4px;margin-left:auto}
+.acts button{border:0;background:none;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer;color:var(--sub)}
+.acts button.star.on{color:#e0a800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+.toast.on{opacity:.92}
+.flt{margin:4px 0 10px}
+.flt .lab{font-size:13px;color:var(--sub);margin:0 0 4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid transparent;background:var(--chip);color:var(--ink);border-radius:999px;
+  padding:5px 11px;font-size:14px;cursor:pointer}
+.chips button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.chips button.phy.on{background:var(--phy-soft);border-color:var(--phy);color:var(--phy)}
+.chips button .n{opacity:.6;font-size:12px;margin-left:3px}
+.sels{display:flex;gap:6px;flex-wrap:wrap}
+.sels select{flex:1 1 140px;min-width:0}
+select{font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);max-width:100%}
+.count{margin:16px 0 8px;color:var(--sub);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.count button{border:0;background:none;color:var(--acc);font-size:14px;cursor:pointer;padding:0}
+.list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.card:active{transform:scale(.995)}
+.card .t{font-size:16px;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:13px;color:var(--sub)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;
+  background:var(--acc-soft);color:var(--acc)}
+.tag.phy{background:var(--phy-soft);color:var(--phy)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.case .t{font-size:17px}
+.case ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--sub)}
+.case li{margin:2px 0}
+.more{text-align:center;margin:14px 0}
+.more button{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+/* 사례 자세히 보기 */
+.sheet{position:fixed;inset:0;overscroll-behavior:contain;background:rgba(0,0,0,.45);display:none;z-index:20}
+.sheet.on{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg);
+  border-radius:18px 18px 0 0;padding:16px 16px 40px;max-width:860px;margin:0 auto}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:sticky;top:-16px;z-index:2;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+.panel h2{margin:0;font-size:20px}
+.panel .x{border:0;background:var(--chip);color:var(--ink);border-radius:999px;width:36px;height:36px;font-size:20px;flex:none;cursor:pointer}
+.panel h3{font-size:15px;margin:18px 0 8px;color:var(--acc)}
+.subj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.subj b{display:block;margin-bottom:4px}
+.subj ul{margin:0;padding-left:18px}
+.subj li{margin:3px 0;word-break:keep-all;overflow-wrap:anywhere}
+.hint{margin:-4px 0 8px;font-size:13px;color:var(--sub)}
+.subj li[data-si]{cursor:pointer}
+.subj,.simbox{scroll-margin-top:96px}
+.simbox{border:2px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:-2px 0 10px;background:var(--card)}
+.simbox>b{display:block;color:var(--acc);margin-bottom:6px}
+.simitem{padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.simitem:first-of-type{border-top:0}
+.simitem .st{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.subj.hit{border-color:var(--acc);border-width:2px}
+.subj li.pick{background:var(--acc-soft);border-radius:6px;margin-left:-6px;padding:2px 6px;font-weight:700;list-style-position:inside}
+.panel{scroll-behavior:auto}
+.warn{font-size:13px;color:var(--phy);background:var(--phy-soft);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.chang{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--sub)}
+.chang div{margin:2px 0;overflow-wrap:anywhere}
+.chang .h{color:var(--ink);font-weight:700;margin-top:8px}
+.panel details summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:15px;margin:18px 0 8px}
+footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7;word-break:keep-all}
+
+.lock{max-width:360px;margin:12vh auto 0;text-align:center}
+.lock h2{font-size:24px;font-weight:600;margin:0 0 6px}
+.lock p{color:var(--sub);font-size:14px;margin:0 0 16px}
+.lock input{width:100%;font-size:17px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-align:center}
+.lock button{margin-top:10px;width:100%;padding:13px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.lock .err{color:var(--phy);min-height:1.4em;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="lock" id="lock" hidden>
+  <h2>탐구 주제 탐색기</h2>
+  <p>수업 코드를 넣으면 열립니다.</p>
+  <form id="lockf"><input id="lockcode" type="password" inputmode="text" autocomplete="off" placeholder="수업 코드"><button type="submit">열기</button></form>
+  <div class="err" id="lockerr"></div>
+</div>
+<div class="wrap" id="app" hidden>
+  <header class="bar">
+    <button class="brand" id="brand">탐구 주제 탐색기</button>
+    <span class="right"><button class="pill" id="starOnly" aria-label="별표한 주제">☆ <span id="starN">0</span></button><button class="theme" id="theme" aria-label="화면 밝기 바꾸기">자동</button></span>
+  </header>
+
+  <section class="home" id="homebox">
+    <h2 class="ask">어떤 탐구를 찾아볼까요?</h2>
+  </section>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="낱말로 찾기 (예: 반도체, 심리, 벡터)" autocomplete="off">
+  </div>
+
+  <section class="home" id="homerows">
+    <div class="rows" id="rows">
+      <button class="row" data-go="group">과목으로 찾기<span>›</span></button>
+      <button class="row" data-go="field">희망 계열로 찾기<span>›</span></button>
+      <button class="row" id="rand">무작위로 하나 보기<span>›</span></button>
+    </div>
+    <div class="rows" id="pick" hidden></div>
+    <p class="small" id="src"></p>
+  </section>
+
+  <section id="results" hidden>
+    <div class="rtop"><button class="back" id="back">‹ 처음으로</button>
+      <div class="tabs"><button data-v="topic" class="on">주제</button><button data-v="case">사례</button></div></div>
+    <details class="fbox" id="fbox">
+      <summary><span class="fs-l">조건</span><span id="fsum" class="fs-r">전체</span></summary>
+      <div class="flt"><div class="lab">과목</div><div class="chips" id="fGroup"></div></div>
+      <div class="flt"><div class="lab">희망 계열</div><div class="chips" id="fField"></div></div>
+      <div class="flt"><div class="lab">대학 · 학과</div><div class="sels"><select id="fUniv"></select><select id="fMajor"></select></div></div>
+      <div class="fend"><button id="reset">조건 지우기</button></div>
+    </details>
+    <div class="count"><span id="cnt"></span></div>
+    <div class="list" id="list"></div>
+    <div class="more" id="more"></div>
+  </section>
+
+  <p class="small note2">합격생 세특에서 뽑은 탐구 주제입니다. 탐구의 세부 방법·결과는 담겨 있지 않습니다.</p>
+  <footer>© 2026 이정태. Licensed under CC BY-NC 4.0.<br>
+    (비영리 교육 목적으로 사용 및 재가공이 가능합니다.)</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script>
+document.body.classList.add('is-home');
+(function(){
+  const order = ['auto', 'light', 'dark'], name = {auto:'◐ 자동', light:'☀ 밝게', dark:'☾ 어둡게'};
+  let cur = 'auto';
+  try { cur = localStorage.getItem('tse-theme') || 'auto'; } catch(e) {}
+  function apply(){
+    if (cur === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', cur);
+    const b = document.getElementById('theme'); if (b) b.textContent = name[cur];
+  }
+  apply();
+  document.getElementById('theme').onclick = () => {
+    cur = order[(order.indexOf(cur) + 1) % 3];
+    try { localStorage.setItem('tse-theme', cur); } catch(e) {}
+    apply();
+  };
+})();
+
+const META = {salt:'wUVE8P/2txtn8QX6jkdp4w==', iter:200000};
+function b64(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function tryCode(code){
+  const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(META.salt), iterations:META.iter, hash:'SHA-256'}, k0, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const buf = await (await fetch('data.bin', {cache:'no-cache'})).arrayBuffer();
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(buf, 0, 12)}, k, new Uint8Array(buf, 12));
+  const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+function unlock(){
+  return new Promise(resolve => {
+    const done = (code, data) => { try { localStorage.setItem('pq-code', code); } catch(e) {}
+      document.getElementById('lock').hidden = true; document.getElementById('app').hidden = false; resolve(data); };
+    const ask = () => {
+      document.getElementById('lock').hidden = false;
+      document.getElementById('lockf').onsubmit = async e => {
+        e.preventDefault(); const c = document.getElementById('lockcode').value.trim(); if (!c) return;
+        document.getElementById('lockerr').textContent = '여는 중…';
+        try { done(c, await tryCode(c)); } catch(err) { document.getElementById('lockerr').textContent = '수업 코드가 맞지 않습니다.'; }
+      };
+    };
+    let saved = ''; try { saved = localStorage.getItem('pq-code') || ''; } catch(e) {}
+    if (saved) tryCode(saved).then(d => done(saved, d), ask); else ask();
+  });
+}
+unlock().then(DATA => {
+const GROUPS = ['물리','화학','생명과학','지구과학','과학 일반','수학','국어','영어','사회','정보·기술','예술','기타'];
+const FIELDS = ['공학','자연','의약·보건','경영·경제','인문·사회','교육','예체능','자유전공·융합'];
+const PAGE = 40;
+
+// 탐구 주제 하나하나를 줄로 펼침
+const TOPICS = [];
+DATA.forEach(c => c.seteuk.forEach((s, si) => s.topics.forEach((t, ti) =>
+  TOPICS.push({text:t, subj:s.subj, group:s.group, c, si, ti, k:TOPICS.length})
+)));
+
+const univs = [...new Set(DATA.map(c=>c.univ))];
+document.getElementById('src').textContent =
+  `${univs.length}개 대학 · 사례 ${DATA.length.toLocaleString()}개 · 탐구 주제 ${TOPICS.length.toLocaleString()}개`;
+
+const tid = t => t.c.no + '|' + t.text;
+let STARS = new Set();
+try { STARS = new Set(JSON.parse(localStorage.getItem('tse-stars') || '[]')); } catch(e) {}
+function saveStars(){ try { localStorage.setItem('tse-stars', JSON.stringify([...STARS])); } catch(e) {} }
+function toast(m){ const d=$('toast'); d.textContent=m; d.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>d.classList.remove('on'),1400); }
+const st = {starOnly:false, q:'', groups:new Set(), fields:new Set(), univ:'', major:'', view:'topic', shown:PAGE};
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const terms = () => st.q.trim().split(/\s+/).filter(Boolean);
+function hl(s){
+  let h = esc(s);
+  terms().forEach(w => {
+    const re = new RegExp(esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    h = h.replace(re, m => `<mark>${m}</mark>`);
+  });
+  return h;
+}
+const hay = t => t._h || (t._h = (t.text+' '+t.subj+' '+t.c.univ+' '+t.c.major+' '+t.c.field).toLowerCase());
+const hit = h => terms().every(w => h.includes(w.toLowerCase()));
+
+function caseOk(c){
+  if (st.fields.size && !st.fields.has(c.field)) return false;
+  if (st.univ && c.univ !== st.univ) return false;
+  if (st.major && c.major !== st.major) return false;
+  return true;
+}
+function topicOk(t){
+  if (st.starOnly && !STARS.has(tid(t))) return false;
+  if (!caseOk(t.c)) return false;
+  if (st.groups.size && !st.groups.has(t.group)) return false;
+  return hit(hay(t));
+}
+
+function chips(host, list, set, counts, cls){
+  list = list.filter(v => (counts[v]||0) > 0 || set.has(v));
+  host.innerHTML = list.map(v =>
+    `<button class="${set.has(v)?'on':''} ${cls && cls(v) || ''}" data-v="${v}">${v}<span class="n">${counts[v]||0}</span></button>`
+  ).join('');
+  host.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v; set.has(v) ? set.delete(v) : set.add(v);
+    st.shown = PAGE; render();
+  };
+}
+
+function render(){
+  // 개수: 다른 조건을 적용한 상태에서 각 칩을 눌렀을 때 나올 주제 수
+  const gc = {}, fc = {};
+  TOPICS.forEach(t => {
+    if (caseOk(t.c) && hit(hay(t))) gc[t.group] = (gc[t.group]||0)+1;
+    if ((!st.univ || t.c.univ===st.univ) && (!st.major || t.c.major===st.major) && (!st.groups.size || st.groups.has(t.group)) && hit(hay(t)))
+      fc[t.c.field] = (fc[t.c.field]||0)+1;
+  });
+  chips($('fGroup'), GROUPS.filter(g => TOPICS.some(t=>t.group===g)), st.groups, gc, g => g==='물리'?'phy':'');
+  chips($('fField'), FIELDS.filter(f => DATA.some(c=>c.field===f)), st.fields, fc);
+
+  const us = [...new Set(DATA.map(c=>c.univ))].sort();
+  $('fUniv').innerHTML = `<option value="">전체 대학 (${us.length})</option>` +
+    us.map(u => `<option ${u===st.univ?'selected':''}>${esc(u)}</option>`).join('');
+  // 지금 조건(과목·계열·대학·검색어)에서 탐구 주제가 1개 이상 있는 학과만
+  const majors = [...new Set(TOPICS.filter(t => (!st.fields.size || st.fields.has(t.c.field)) && (!st.univ || t.c.univ===st.univ)
+      && (!st.groups.size || st.groups.has(t.group)) && hit(hay(t))).map(t=>t.c.major))].sort();
+  if (st.major && !majors.includes(st.major)) majors.unshift(st.major);
+  $('fMajor').innerHTML = `<option value="">전체 학과 (${majors.length})</option>` +
+    majors.map(m => `<option ${m===st.major?'selected':''}>${esc(m)}</option>`).join('');
+
+  const sum = [...st.groups, ...st.fields, st.univ, st.major].filter(Boolean);
+  $('fsum').textContent = sum.length ? sum.join(' · ') : '전체';
+  $('starN').textContent = STARS.size;
+  $('starOnly').classList.toggle('on', st.starOnly);
+  $('starOnly').firstChild.textContent = (st.starOnly ? '★' : '☆') + ' ';
+  const L = $('list');
+  if (st.view === 'topic'){
+    const rows = TOPICS.filter(topicOk);
+    $('cnt').textContent = `탐구 주제 ${rows.length}개`;
+    L.innerHTML = rows.slice(0, st.shown).map(t => `
+      <div class="card" data-k="${t.k}" data-no="${t.c.no}" data-si="${t.si}" data-ti="${t.ti}">
+        <div class="t">${hl(t.text)}</div>
+        <div class="meta"><span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span>
+          <span>${esc(t.c.univ)} ${hl(t.c.major)} · ${t.c.field}</span><span>사례 번호 ${t.c.no}</span>
+          <span class="acts"><button class="copy" title="복사" aria-label="복사">⧉</button><button class="star ${STARS.has(tid(t))?'on':''}" title="별표" aria-label="별표">${STARS.has(tid(t))?'★':'☆'}</button></span></div>
+      </div>`).join('') || '<div class="empty">맞는 탐구 주제가 없습니다.</div>';
+    $('more').innerHTML = rows.length > st.shown ? `<button>더 보기 (${rows.length-st.shown}개 남음)</button>` : '';
+  } else {
+    const rows = DATA.filter(c => caseOk(c) && (
+      (!st.groups.size && !terms().length && !st.starOnly) ||
+      c.seteuk.some(s => s.topics.some(t => topicOk({text:t, subj:s.subj, group:s.group, c})))));
+    $('cnt').textContent = `사례 ${rows.length}개`;
+    L.innerHTML = rows.slice(0, st.shown).map(c => {
+      const ts = [];
+      c.seteuk.forEach(s => s.topics.forEach(t => {
+        const o = {text:t, subj:s.subj, group:s.group, c};
+        if ((!st.groups.size && !terms().length && !st.starOnly) || topicOk(o)) ts.push(o);
+      }));
+      return `<div class="card case" data-no="${c.no}">
+        <div class="t">${hl(c.major)}</div>
+        <div class="meta"><span>${esc(c.univ)}</span><span>${c.field}</span><span>${esc(c.track)}</span><span>사례 번호 ${c.no}</span></div>
+        <ul>${ts.slice(0,3).map(o=>`<li><b>${esc(o.subj)}</b> ${hl(o.text)}</li>`).join('')}
+        ${ts.length>3?`<li>…외 ${ts.length-3}개</li>`:''}</ul>
+      </div>`;
+    }).join('') || '<div class="empty">맞는 사례가 없습니다.</div>';
+    $('more').innerHTML = rows.length > st.shown ? `<button>더 보기 (${rows.length-st.shown}개 남음)</button>` : '';
+  }
+}
+
+function openCase(no, si, ti){
+  si = si === undefined ? -1 : +si; ti = ti === undefined ? -1 : +ti;
+  const c = DATA.find(x => x.no == no);
+  const seteuk = c.seteuk.length ? c.seteuk.map((s, k) => `
+    <div class="subj ${k===si?'hit':''}"><b>${esc(s.subj)}</b>
+      <ul>${s.topics.map((t,j)=>`<li data-si="${k}" data-ti="${j}" class="${k===si&&j===ti?'pick':''}">${hl(t)}</li>`).join('')}</ul></div>`).join('')
+    : '<div class="subj">이 사례에는 과목별 탐구 주제가 적혀 있지 않습니다.</div>';
+  const chang = c.chang.map(l => {
+    const h = /^◦\s*[\[(]/.test(l) || /^◦\s*\S{1,4}\]/.test(l);
+    return `<div class="${h?'h':''}">${hl(l)}</div>`;
+  }).join('');
+  $('panel').innerHTML = `
+    <div class="top"><div><h2>${esc(c.major)}</h2>
+      <div class="meta"><span>${esc(c.univ)}</span><span>${c.field}</span><span>${esc(c.track)}</span><span>사례 번호 ${c.no}</span></div></div>
+      <button class="x" aria-label="닫기">×</button></div>
+    <h3>세특 탐구 주제</h3><p class="hint">주제를 누르면 비슷한 다른 학생의 탐구가 나옵니다.</p>${seteuk}
+    <details><summary>창의적 체험활동 보기</summary>
+      <div class="chang">${chang}</div></details>`;
+  $('panel').dataset.no = c.no;
+  if (si >= 0 && ti >= 0) showSim(c, si, ti);
+  $('sheet').classList.add('on');
+  const pick = $('panel').querySelector('.subj.hit');
+  $('panel').scrollTop = pick ? Math.max(0, pick.offsetTop - $('panel').querySelector('.top').offsetHeight - 12) : 0;
+  if (!openCase.open) { history.pushState({sheet:1}, ''); openCase.open = true; }
+}
+// 비슷한 탐구 주제: 고른 주제 바로 아래 과목 칸 뒤에 붙임
+function showSim(c, si, ti){
+  const old = $('panel').querySelector('.simbox'); if (old) old.remove();
+  $('panel').querySelectorAll('li.pick').forEach(x => x.classList.remove('pick'));
+  const li = $('panel').querySelector(`li[data-si="${si}"][data-ti="${ti}"]`); if (!li) return;
+  li.classList.add('pick');
+  const ids = (c.seteuk[si].sim || [])[ti] || [];
+  const box = document.createElement('div'); box.className = 'simbox';
+  box.innerHTML = `<b>비슷한 다른 학생의 탐구</b>` + (ids.length ? ids.map(j => { const t = TOPICS[j]; return `
+    <div class="simitem" data-no="${t.c.no}" data-si="${t.si}" data-ti="${t.ti}">
+      <div class="st">${esc(t.text)}</div>
+      <div class="meta"><span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span><span>${esc(t.c.univ)} ${esc(t.c.major)}</span><span>사례 번호 ${t.c.no}</span></div>
+    </div>`; }).join('') : '<div class="st">비슷한 주제를 찾지 못했습니다.</div>');
+  li.closest('.subj').after(box);
+}
+function closeCase(){ openCase.open = false;  $('sheet').classList.remove('on'); }
+
+// 첫 화면 ↔ 결과 화면
+function go(m){
+  const home = m === 'home';
+  document.body.classList.toggle('is-home', home);
+  $('homebox').hidden = !home; $('homerows').hidden = !home; $('results').hidden = home;
+  if (home) { $('pick').hidden = true; $('rows').hidden = false; }
+  window.scrollTo(0, 0);
+}
+function goHome(){
+  st.q = ''; $('q').value = ''; st.groups.clear(); st.fields.clear(); st.univ = ''; st.major = ''; st.starOnly = false;
+  st.shown = PAGE; render(); go('home');
+}
+$('brand').onclick = goHome; $('back').onclick = goHome;
+$('rows').onclick = e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const kind = b.dataset.go, cnt = {};
+  TOPICS.forEach(t => { const k = kind === 'group' ? t.group : t.c.field; cnt[k] = (cnt[k] || 0) + 1; });
+  const list = (kind === 'group' ? GROUPS : FIELDS).filter(v => cnt[v]);
+  $('pick').innerHTML = `<div class="rowhead">${kind === 'group' ? '과목' : '희망 계열'}</div>` +
+    list.map(v => `<button class="row sub" data-${kind}="${v}">${v}<small>${cnt[v].toLocaleString()}개</small><span>›</span></button>`).join('') +
+    `<button class="row sub" data-backrows="1" style="color:var(--sub)">‹ 다른 방법으로 찾기</button>`;
+  $('rows').hidden = true; $('pick').hidden = false;
+};
+$('pick').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.backrows) { $('pick').hidden = true; $('rows').hidden = false; return; }
+  if (b.dataset.group) st.groups.add(b.dataset.group);
+  if (b.dataset.field) st.fields.add(b.dataset.field);
+  st.shown = PAGE; render(); go('results');
+};
+$('q').oninput = e => {
+  st.q = e.target.value; st.shown = PAGE; render();
+  if (st.q.trim()) go('results');
+  else if (!st.groups.size && !st.fields.size && !st.univ && !st.major && !st.starOnly) go('home');
+};
+$('fUniv').onchange = e => { st.univ = e.target.value; st.shown = PAGE; render(); };
+$('fMajor').onchange = e => { st.major = e.target.value; st.shown = PAGE; render(); };
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.view = b.dataset.v; st.shown = PAGE;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+  render();
+};
+$('reset').onclick = () => { st.starOnly=false; st.q=''; $('q').value=''; st.groups.clear(); st.fields.clear(); st.univ=''; st.major=''; st.shown=PAGE; render(); };
+$('more').onclick = e => { if (e.target.closest('button')) { st.shown += PAGE; render(); } };
+$('list').onclick = e => {
+  const c = e.target.closest('.card'); if (!c) return;
+  const t = c.dataset.k !== undefined ? TOPICS[+c.dataset.k] : null;
+  if (t && e.target.closest('.star')) {
+    const id = tid(t); STARS.has(id) ? STARS.delete(id) : STARS.add(id); saveStars();
+    toast(STARS.has(id) ? '별표했습니다' : '별표를 뺐습니다'); render(); return;
+  }
+  if (t && e.target.closest('.copy')) {
+    const txt = `${t.text} (${t.subj} · ${t.c.univ} ${t.c.major} · 사례 번호 ${t.c.no})`;
+    const done = () => toast('복사했습니다');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+    else fallbackCopy(txt, done);
+    return;
+  }
+  openCase(c.dataset.no, c.dataset.si, c.dataset.ti);
+};
+function fallbackCopy(txt, done){
+  const a = document.createElement('textarea'); a.value = txt; a.style.position='fixed'; a.style.opacity='0';
+  document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch(e) { toast('복사하지 못했습니다'); } a.remove();
+}
+$('starOnly').onclick = () => { st.starOnly = !st.starOnly; st.shown = PAGE; render(); if (st.starOnly) go('results'); };
+$('rand').onclick = () => {
+  const rows = TOPICS.filter(topicOk);
+  if (!rows.length) { toast('조건에 맞는 주제가 없습니다'); return; }
+  const t = rows[Math.floor(Math.random() * rows.length)];
+  openCase(t.c.no, t.si, t.ti);
+};
+if (window.innerWidth >= 700) $('fbox').open = true;
+$('panel').addEventListener('click', e => {
+  const it = e.target.closest('.simitem');
+  if (it) { openCase(it.dataset.no, it.dataset.si, it.dataset.ti); return; }
+  const li = e.target.closest('li[data-si]');
+  if (li) { const c = DATA.find(x => x.no == $('panel').dataset.no); showSim(c, +li.dataset.si, +li.dataset.ti);
+    const b = $('panel').querySelector('.simbox'); if (b) b.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+});
+$('sheet').onclick = e => { if (e.target.id==='sheet' || e.target.closest('.x')) history.back(); };
+window.onpopstate = closeCase;
+render();
+go('home');
+});
+</script>
+</body>
+</html>
