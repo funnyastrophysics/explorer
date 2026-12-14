@@ -97,6 +97,15 @@ select{font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(-
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;
   background:var(--acc-soft);color:var(--acc)}
 .tag.phy{background:var(--phy-soft);color:var(--phy)}
+.lv{font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.lv i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lvsel{display:flex;align-items:center;gap:6px;font-size:14px}
+.lvsel select{flex:none}
+.lvseg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 0}
+.lvseg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer}
+.lvseg button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+body:not(.is-home) .lvhelp{display:none}
+.lvhelp{font-size:12px;color:var(--sub);text-align:center;margin:6px 0 0}
 mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .case .t{font-size:17px}
 .case ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--sub)}
@@ -164,6 +173,8 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
     <input id="q" type="search" placeholder="낱말로 찾기 (예: 반도체, 심리, 벡터)" autocomplete="off">
   </div>
 
+  <div class="lvseg" id="lvseg"></div>
+  <p class="lvhelp" id="lvhelp"></p>
   <section class="home" id="homerows">
     <div class="rows" id="rows">
       <button class="row" data-go="group">과목으로 찾기<span>›</span></button>
@@ -179,6 +190,7 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
       <div class="tabs"><button data-v="topic" class="on">주제</button><button data-v="case">사례</button></div></div>
     <details class="fbox" id="fbox">
       <summary><span class="fs-l">조건</span><span id="fsum" class="fs-r">전체</span></summary>
+      <div class="flt"><div class="lab">난이도</div><div class="lvsel"><select id="lmin"></select> ~ <select id="lmax"></select></div></div>
       <div class="flt"><div class="lab">과목</div><div class="chips" id="fGroup"></div></div>
       <div class="flt"><div class="lab">희망 계열</div><div class="chips" id="fField"></div></div>
       <div class="flt"><div class="lab">대학 · 학과</div><div class="sels"><select id="fUniv"></select><select id="fMajor"></select></div></div>
@@ -216,7 +228,7 @@ document.body.classList.add('is-home');
   };
 })();
 
-const META = {salt:'wUVE8P/2txtn8QX6jkdp4w==', iter:200000};
+const META = {salt:'5GeTo638Wi+w7P40KbHltg==', iter:200000};
 function b64(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
 async function tryCode(code){
   const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
@@ -246,11 +258,16 @@ unlock().then(DATA => {
 const GROUPS = ['물리','화학','생명과학','지구과학','과학 일반','수학','국어','영어','사회','정보·기술','예술','기타'];
 const FIELDS = ['공학','자연','의약·보건','경영·경제','인문·사회','교육','예체능','자유전공·융합'];
 const PAGE = 40;
+const PRESET = [['전체',1,5],['1학년',1,2.5],['2학년',1,3.5],['3학년',1,4.5]];
+const LVHELP = '난이도 1.0 중학교·상식 · 2.0 1학년 공통 과목 · 3.0 2학년 일반 선택 · 4.0 3학년 진로 선택 · 5.0 대학 수준';
+const STEPS = [1,1.5,2,2.5,3,3.5,4,4.5,5];
+const f1 = v => (Math.round(v*10)/10).toFixed(1);
+const lvTag = v => v ? `<span class="lv" title="${LVHELP}"><i style="background:hsl(${Math.round(140-(v-1)*32)},62%,46%)"></i>난이도 ${f1(v)}</span>` : '';
 
 // 탐구 주제 하나하나를 줄로 펼침
 const TOPICS = [];
 DATA.forEach(c => c.seteuk.forEach((s, si) => s.topics.forEach((t, ti) =>
-  TOPICS.push({text:t, subj:s.subj, group:s.group, c, si, ti, k:TOPICS.length})
+  TOPICS.push({text:t, subj:s.subj, group:s.group, lv:(s.lv||[])[ti]||0, c, si, ti, k:TOPICS.length})
 )));
 
 const univs = [...new Set(DATA.map(c=>c.univ))];
@@ -262,9 +279,13 @@ let STARS = new Set();
 try { STARS = new Set(JSON.parse(localStorage.getItem('tse-stars') || '[]')); } catch(e) {}
 function saveStars(){ try { localStorage.setItem('tse-stars', JSON.stringify([...STARS])); } catch(e) {} }
 function toast(m){ const d=$('toast'); d.textContent=m; d.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>d.classList.remove('on'),1400); }
-const st = {starOnly:false, q:'', groups:new Set(), fields:new Set(), univ:'', major:'', view:'topic', shown:PAGE};
+const st = {starOnly:false, q:'', lmin:1, lmax:5, groups:new Set(), fields:new Set(), univ:'', major:'', view:'topic', shown:PAGE};
 
 const $ = id => document.getElementById(id);
+try { const v = JSON.parse(localStorage.getItem('tse-lv') || 'null'); if (v) { st.lmin = +v[0] || 1; st.lmax = +v[1] || 5; } } catch(e) {}
+function saveLv(){ try { localStorage.setItem('tse-lv', JSON.stringify([st.lmin, st.lmax])); } catch(e) {} }
+const lvOn = () => st.lmin > 1 || st.lmax < 5;
+const lvOk = t => !t.lv || (t.lv >= st.lmin - 1e-9 && t.lv <= st.lmax + 1e-9);
 const esc = s => s.replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const terms = () => st.q.trim().split(/\s+/).filter(Boolean);
 function hl(s){
@@ -288,17 +309,18 @@ function topicOk(t){
   if (st.starOnly && !STARS.has(tid(t))) return false;
   if (!caseOk(t.c)) return false;
   if (st.groups.size && !st.groups.has(t.group)) return false;
+  if (!lvOk(t)) return false;
   return hit(hay(t));
 }
 
-function chips(host, list, set, counts, cls){
+function chips(host, list, set, counts, cls, label){
   list = list.filter(v => (counts[v]||0) > 0 || set.has(v));
   host.innerHTML = list.map(v =>
-    `<button class="${set.has(v)?'on':''} ${cls && cls(v) || ''}" data-v="${v}">${v}<span class="n">${counts[v]||0}</span></button>`
+    `<button class="${set.has(v)?'on':''} ${cls && cls(v) || ''}" data-v="${v}">${label ? label(v) : v}<span class="n">${counts[v]||0}</span></button>`
   ).join('');
   host.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    const v = b.dataset.v; set.has(v) ? set.delete(v) : set.add(v);
+    const v = typeof list[0] === 'number' ? +b.dataset.v : b.dataset.v; set.has(v) ? set.delete(v) : set.add(v);
     st.shown = PAGE; render();
   };
 }
@@ -307,10 +329,15 @@ function render(){
   // 개수: 다른 조건을 적용한 상태에서 각 칩을 눌렀을 때 나올 주제 수
   const gc = {}, fc = {};
   TOPICS.forEach(t => {
-    if (caseOk(t.c) && hit(hay(t))) gc[t.group] = (gc[t.group]||0)+1;
-    if ((!st.univ || t.c.univ===st.univ) && (!st.major || t.c.major===st.major) && (!st.groups.size || st.groups.has(t.group)) && hit(hay(t)))
+    if (caseOk(t.c) && lvOk(t) && hit(hay(t))) gc[t.group] = (gc[t.group]||0)+1;
+    if ((!st.univ || t.c.univ===st.univ) && (!st.major || t.c.major===st.major) && (!st.groups.size || st.groups.has(t.group)) && lvOk(t) && hit(hay(t)))
       fc[t.c.field] = (fc[t.c.field]||0)+1;
   });
+  const opt = (sel, v) => STEPS.map(x => `<option value="${x}" ${x===v?'selected':''}>${x.toFixed(1)}</option>`).join('');
+  $('lmin').innerHTML = opt('min', st.lmin); $('lmax').innerHTML = opt('max', st.lmax);
+  const pi = PRESET.findIndex(([, a, b]) => a === st.lmin && b === st.lmax);
+  $('lvseg').innerHTML = PRESET.map(([l], i) => `<button data-p="${i}" class="${pi===i?'on':''}">${l}</button>`).join('');
+  $('lvhelp').textContent = lvOn() ? `난이도 ${st.lmin.toFixed(1)} ~ ${st.lmax.toFixed(1)}인 주제만 보여 줍니다.` : '학년을 고르면 그 학년이 소화할 수 있는 주제만 보여 줍니다.';
   chips($('fGroup'), GROUPS.filter(g => TOPICS.some(t=>t.group===g)), st.groups, gc, g => g==='물리'?'phy':'');
   chips($('fField'), FIELDS.filter(f => DATA.some(c=>c.field===f)), st.fields, fc);
 
@@ -319,12 +346,12 @@ function render(){
     us.map(u => `<option ${u===st.univ?'selected':''}>${esc(u)}</option>`).join('');
   // 지금 조건(과목·계열·대학·검색어)에서 탐구 주제가 1개 이상 있는 학과만
   const majors = [...new Set(TOPICS.filter(t => (!st.fields.size || st.fields.has(t.c.field)) && (!st.univ || t.c.univ===st.univ)
-      && (!st.groups.size || st.groups.has(t.group)) && hit(hay(t))).map(t=>t.c.major))].sort();
+      && (!st.groups.size || st.groups.has(t.group)) && lvOk(t) && hit(hay(t))).map(t=>t.c.major))].sort();
   if (st.major && !majors.includes(st.major)) majors.unshift(st.major);
   $('fMajor').innerHTML = `<option value="">전체 학과 (${majors.length})</option>` +
     majors.map(m => `<option ${m===st.major?'selected':''}>${esc(m)}</option>`).join('');
 
-  const sum = [...st.groups, ...st.fields, st.univ, st.major].filter(Boolean);
+  const sum = [lvOn() ? `난이도 ${st.lmin.toFixed(1)}~${st.lmax.toFixed(1)}` : '', ...st.groups, ...st.fields, st.univ, st.major].filter(Boolean);
   $('fsum').textContent = sum.length ? sum.join(' · ') : '전체';
   $('starN').textContent = STARS.size;
   $('starOnly').classList.toggle('on', st.starOnly);
@@ -336,26 +363,26 @@ function render(){
     L.innerHTML = rows.slice(0, st.shown).map(t => `
       <div class="card" data-k="${t.k}" data-no="${t.c.no}" data-si="${t.si}" data-ti="${t.ti}">
         <div class="t">${hl(t.text)}</div>
-        <div class="meta"><span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span>
+        <div class="meta">${lvTag(t.lv)}<span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span>
           <span>${esc(t.c.univ)} ${hl(t.c.major)} · ${t.c.field}</span><span>사례 번호 ${t.c.no}</span>
           <span class="acts"><button class="copy" title="복사" aria-label="복사">⧉</button><button class="star ${STARS.has(tid(t))?'on':''}" title="별표" aria-label="별표">${STARS.has(tid(t))?'★':'☆'}</button></span></div>
       </div>`).join('') || '<div class="empty">맞는 탐구 주제가 없습니다.</div>';
     $('more').innerHTML = rows.length > st.shown ? `<button>더 보기 (${rows.length-st.shown}개 남음)</button>` : '';
   } else {
     const rows = DATA.filter(c => caseOk(c) && (
-      (!st.groups.size && !terms().length && !st.starOnly) ||
-      c.seteuk.some(s => s.topics.some(t => topicOk({text:t, subj:s.subj, group:s.group, c})))));
+      (!st.groups.size && !lvOn() && !terms().length && !st.starOnly) ||
+      c.seteuk.some(s => s.topics.some((t, j) => topicOk({text:t, subj:s.subj, group:s.group, lv:(s.lv||[])[j]||0, c})))));
     $('cnt').textContent = `사례 ${rows.length}개`;
     L.innerHTML = rows.slice(0, st.shown).map(c => {
       const ts = [];
-      c.seteuk.forEach(s => s.topics.forEach(t => {
-        const o = {text:t, subj:s.subj, group:s.group, c};
-        if ((!st.groups.size && !terms().length && !st.starOnly) || topicOk(o)) ts.push(o);
+      c.seteuk.forEach(s => s.topics.forEach((t, j) => {
+        const o = {text:t, subj:s.subj, group:s.group, lv:(s.lv||[])[j]||0, c};
+        if ((!st.groups.size && !lvOn() && !terms().length && !st.starOnly) || topicOk(o)) ts.push(o);
       }));
       return `<div class="card case" data-no="${c.no}">
         <div class="t">${hl(c.major)}</div>
         <div class="meta"><span>${esc(c.univ)}</span><span>${c.field}</span><span>${esc(c.track)}</span><span>사례 번호 ${c.no}</span></div>
-        <ul>${ts.slice(0,3).map(o=>`<li><b>${esc(o.subj)}</b> ${hl(o.text)}</li>`).join('')}
+        <ul>${ts.slice(0,3).map(o=>`<li><b>${esc(o.subj)}</b> ${hl(o.text)} ${lvTag(o.lv)}</li>`).join('')}
         ${ts.length>3?`<li>…외 ${ts.length-3}개</li>`:''}</ul>
       </div>`;
     }).join('') || '<div class="empty">맞는 사례가 없습니다.</div>';
@@ -368,7 +395,7 @@ function openCase(no, si, ti){
   const c = DATA.find(x => x.no == no);
   const seteuk = c.seteuk.length ? c.seteuk.map((s, k) => `
     <div class="subj ${k===si?'hit':''}"><b>${esc(s.subj)}</b>
-      <ul>${s.topics.map((t,j)=>`<li data-si="${k}" data-ti="${j}" class="${k===si&&j===ti?'pick':''}">${hl(t)}</li>`).join('')}</ul></div>`).join('')
+      <ul>${s.topics.map((t,j)=>`<li data-si="${k}" data-ti="${j}" class="${k===si&&j===ti?'pick':''}">${hl(t)} ${lvTag((s.lv||[])[j])}</li>`).join('')}</ul></div>`).join('')
     : '<div class="subj">이 사례에는 과목별 탐구 주제가 적혀 있지 않습니다.</div>';
   const chang = c.chang.map(l => {
     const h = /^◦\s*[\[(]/.test(l) || /^◦\s*\S{1,4}\]/.test(l);
@@ -399,7 +426,7 @@ function showSim(c, si, ti){
   box.innerHTML = `<b>비슷한 다른 학생의 탐구</b>` + (ids.length ? ids.map(j => { const t = TOPICS[j]; return `
     <div class="simitem" data-no="${t.c.no}" data-si="${t.si}" data-ti="${t.ti}">
       <div class="st">${esc(t.text)}</div>
-      <div class="meta"><span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span><span>${esc(t.c.univ)} ${esc(t.c.major)}</span><span>사례 번호 ${t.c.no}</span></div>
+      <div class="meta">${lvTag(t.lv)}<span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span><span>${esc(t.c.univ)} ${esc(t.c.major)}</span><span>사례 번호 ${t.c.no}</span></div>
     </div>`; }).join('') : '<div class="st">비슷한 주제를 찾지 못했습니다.</div>');
   li.closest('.subj').after(box);
 }
@@ -421,7 +448,7 @@ $('brand').onclick = goHome; $('back').onclick = goHome;
 $('rows').onclick = e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const kind = b.dataset.go, cnt = {};
-  TOPICS.forEach(t => { const k = kind === 'group' ? t.group : t.c.field; cnt[k] = (cnt[k] || 0) + 1; });
+  TOPICS.forEach(t => { if (!lvOk(t)) return; const k = kind === 'group' ? t.group : t.c.field; cnt[k] = (cnt[k] || 0) + 1; });
   const list = (kind === 'group' ? GROUPS : FIELDS).filter(v => cnt[v]);
   $('pick').innerHTML = `<div class="rowhead">${kind === 'group' ? '과목' : '희망 계열'}</div>` +
     list.map(v => `<button class="row sub" data-${kind}="${v}">${v}<small>${cnt[v].toLocaleString()}개</small><span>›</span></button>`).join('') +
@@ -440,6 +467,14 @@ $('q').oninput = e => {
   if (st.q.trim()) go('results');
   else if (!st.groups.size && !st.fields.size && !st.univ && !st.major && !st.starOnly) go('home');
 };
+$('lvseg').onclick = e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const p = PRESET[+b.dataset.p]; st.lmin = p[1]; st.lmax = p[2]; saveLv();
+  st.shown = PAGE; render();
+  if (!$('pick').hidden) { const g = $('pick').querySelector('[data-group]') ? 'group' : 'field'; $('rows').querySelector(`[data-go="${g}"]`).click(); }
+};
+$('lmin').onchange = e => { st.lmin = +e.target.value; if (st.lmax < st.lmin) st.lmax = st.lmin; saveLv(); st.shown = PAGE; render(); };
+$('lmax').onchange = e => { st.lmax = +e.target.value; if (st.lmin > st.lmax) st.lmin = st.lmax; saveLv(); st.shown = PAGE; render(); };
 $('fUniv').onchange = e => { st.univ = e.target.value; st.shown = PAGE; render(); };
 $('fMajor').onchange = e => { st.major = e.target.value; st.shown = PAGE; render(); };
 document.querySelector('.tabs').onclick = e => {
@@ -448,7 +483,7 @@ document.querySelector('.tabs').onclick = e => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
   render();
 };
-$('reset').onclick = () => { st.starOnly=false; st.q=''; $('q').value=''; st.groups.clear(); st.fields.clear(); st.univ=''; st.major=''; st.shown=PAGE; render(); };
+$('reset').onclick = () => { st.lmin = 1; st.lmax = 5; saveLv(); st.starOnly=false; st.q=''; $('q').value=''; st.groups.clear(); st.fields.clear(); st.univ=''; st.major=''; st.shown=PAGE; render(); };
 $('more').onclick = e => { if (e.target.closest('button')) { st.shown += PAGE; render(); } };
 $('list').onclick = e => {
   const c = e.target.closest('.card'); if (!c) return;
