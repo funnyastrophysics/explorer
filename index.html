@@ -247,16 +247,22 @@ function unlock(){
   return new Promise(resolve => {
     const done = (code, data) => { try { localStorage.setItem('pq-code', code); } catch(e) {}
       document.getElementById('lock').hidden = true; document.getElementById('app').hidden = false; resolve(data); };
+    const insecure = !(window.crypto && crypto.subtle);   // 크롬은 보안 연결(https)에서만 암호 풀기를 허락함
+    const secMsg = () => { const er = document.getElementById('lockerr');
+      if (location.protocol === 'http:') { const hs = 'https://' + location.host + location.pathname + location.search + location.hash; er.innerHTML = '보안 연결(https)이 아니라서 열 수 없어요. <a href="' + hs + '">https 주소로 열기</a>'; }
+      else er.textContent = '이 브라우저에서는 열 수 없어요. 크롬이나 사파리에서 열어 주세요.'; };
     const ask = () => {
       document.getElementById('lock').hidden = false;
+      if (insecure) secMsg();
       document.getElementById('lockf').onsubmit = async e => {
         e.preventDefault(); const c = document.getElementById('lockcode').value.trim(); if (!c) return;
+        if (insecure) { secMsg(); return; }
         document.getElementById('lockerr').textContent = '여는 중…';
         try { done(c, await tryCode(c)); } catch(err) { document.getElementById('lockerr').textContent = '수업 코드가 맞지 않습니다.'; }
       };
     };
     let saved = ''; try { saved = localStorage.getItem('pq-code') || ''; } catch(e) {}
-    if (saved) tryCode(saved).then(d => done(saved, d), ask); else ask();
+    if (saved && !insecure) tryCode(saved).then(d => done(saved, d), ask); else ask();
   });
 }
 unlock().then(DATA => {
