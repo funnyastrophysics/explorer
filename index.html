@@ -565,6 +565,15 @@ $('sheet').onclick = e => { if (e.target.id==='sheet' || e.target.closest('.x'))
 window.onpopstate = closeCase;
 render();
 go('home');
+// 학과정보 탐색(jetphysics.kr/career/)의 '이 학과 선배들의 탐구 주제 보기'로 들어올 때: 주소 끝 #major=학과이름 → 학과 이름으로 찾기
+(function(){
+  const m = /^#major=(.+)$/.exec(location.hash); if (!m) return;
+  let v = ''; try { v = decodeURIComponent(m[1]).trim(); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!v) return;
+  $('qsel').value = 'major'; st.qmode = 'major'; $('q').placeholder = '예: 반도체, 간호, 경영';
+  $('q').value = v; st.q = v; st.mg = ''; st.shown = PAGE; render(); go('results');
+})();
 });
 </script>
 <!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
