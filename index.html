@@ -27,8 +27,8 @@ header h1{font-size:22px;margin:4px 0 2px}
 .brand{border:0;background:none;color:var(--ink);font-size:18px;font-weight:800;padding:4px 0;cursor:pointer}
 .bar .right{display:flex;gap:6px}
 .bar .left{display:flex;align-items:center;gap:2px;min-width:0}
-.home{color:var(--ink);text-decoration:none;font-size:20px;line-height:1;padding:4px 8px 4px 0}
-.lock .home{display:inline-block;font-size:14px;margin-top:16px;color:var(--sub,#5b6475)}
+.jhome{color:var(--ink);text-decoration:none;font-size:20px;line-height:1;padding:4px 8px 4px 0}
+.lock .jhome{display:inline-block;font-size:14px;margin-top:16px;color:var(--sub,#5b6475)}
 .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 .pill.on{border-color:#d4a017;color:#8a6500;font-weight:700}
 .ask{font-size:clamp(24px,6vw,30px);font-weight:500;text-align:center;margin:clamp(36px,9vh,80px) 0 18px;letter-spacing:-.02em}
@@ -168,11 +168,11 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
   <p>수업 코드를 넣으면 열립니다.</p>
   <form id="lockf"><input id="lockcode" type="password" inputmode="text" autocomplete="off" placeholder="수업 코드"><button type="submit">열기</button></form>
   <div class="err" id="lockerr"></div>
-  <a class="home" href="/">← JET Physics 처음 화면</a>
+  <a class="jhome" href="/">← JET Physics 처음 화면</a>
 </div>
 <div class="wrap" id="app" hidden>
   <header class="bar">
-    <span class="left"><a class="home" href="/" aria-label="JET Physics 처음 화면" title="JET Physics 처음 화면">←</a><button class="brand" id="brand">탐구 주제 탐색기</button></span>
+    <span class="left"><a class="jhome" href="/" aria-label="JET Physics 처음 화면" title="JET Physics 처음 화면">←</a><button class="brand" id="brand">탐구 주제 탐색기</button></span>
     <span class="right"><button class="pill" id="starOnly" aria-label="별표한 주제">☆ <span id="starN">0</span></button><button class="theme" id="theme" aria-label="화면 밝기 바꾸기">자동</button></span>
   </header>
 
