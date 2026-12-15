@@ -53,6 +53,9 @@ header p.note{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(-
 .search input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
   background:var(--card);color:var(--ink);outline:none}
 .search input:focus{border-color:var(--acc)}
+.qmode{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
+.qmode button{border:0;background:none;color:var(--sub);font-size:14px;padding:4px 10px;border-radius:999px;cursor:pointer}
+.qmode button.on{background:var(--ink);color:var(--bg);font-weight:700}
 .tabs{display:flex;gap:6px;margin:6px 0 4px}
 .tabs button{flex:1;padding:9px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);
   color:var(--sub);font-size:15px;font-weight:600;cursor:pointer}
@@ -170,7 +173,8 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
   </section>
 
   <div class="search">
-    <input id="q" type="search" placeholder="낱말로 찾기 (예: 반도체, 심리, 벡터)" autocomplete="off">
+    <input id="q" type="search" placeholder="탐구 내용으로 찾기 (예: 반도체, 심리, 벡터)" autocomplete="off">
+    <div class="qmode" id="qmode"><span style="font-size:13px;color:var(--sub);align-self:center">찾을 곳</span><button data-m="topic" class="on">탐구 내용</button><button data-m="major">학과 이름</button></div>
   </div>
 
   <div class="lvseg" id="lvseg"></div>
@@ -228,7 +232,7 @@ document.body.classList.add('is-home');
   };
 })();
 
-const META = {salt:'5GeTo638Wi+w7P40KbHltg==', iter:200000};
+const META = {salt:'9DHv+cym6PlTkApoquHkrA==', iter:200000};
 function b64(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
 async function tryCode(code){
   const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
@@ -279,7 +283,7 @@ let STARS = new Set();
 try { STARS = new Set(JSON.parse(localStorage.getItem('tse-stars') || '[]')); } catch(e) {}
 function saveStars(){ try { localStorage.setItem('tse-stars', JSON.stringify([...STARS])); } catch(e) {} }
 function toast(m){ const d=$('toast'); d.textContent=m; d.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>d.classList.remove('on'),1400); }
-const st = {starOnly:false, q:'', lmin:1, lmax:5, groups:new Set(), fields:new Set(), univ:'', major:'', view:'topic', shown:PAGE};
+const st = {starOnly:false, q:'', lmin:1, lmax:5, groups:new Set(), fields:new Set(), univ:'', major:'', view:'topic', qmode:'topic', shown:PAGE};
 
 const $ = id => document.getElementById(id);
 try { const v = JSON.parse(localStorage.getItem('tse-lv') || 'null'); if (v) { st.lmin = +v[0] || 1; st.lmax = +v[1] || 5; } } catch(e) {}
@@ -296,7 +300,12 @@ function hl(s){
   });
   return h;
 }
-const hay = t => t._h || (t._h = (t.text+' '+t.subj+' '+t.c.univ+' '+t.c.major+' '+t.c.field).toLowerCase());
+// 찾을 곳: 탐구 내용(주제 글·과목) / 학과 이름(학과·대학)
+const hay = t => st.qmode === 'major'
+  ? (t._hm || (t._hm = (t.c.major+' '+t.c.univ).toLowerCase()))
+  : (t._ht || (t._ht = (t.text+' '+t.subj).toLowerCase()));
+const hlT = s => st.qmode === 'major' ? esc(s) : hl(s);
+const hlM = s => st.qmode === 'major' ? hl(s) : esc(s);
 const hit = h => terms().every(w => h.includes(w.toLowerCase()));
 
 function caseOk(c){
@@ -362,9 +371,9 @@ function render(){
     $('cnt').textContent = `탐구 주제 ${rows.length}개`;
     L.innerHTML = rows.slice(0, st.shown).map(t => `
       <div class="card" data-k="${t.k}" data-no="${t.c.no}" data-si="${t.si}" data-ti="${t.ti}">
-        <div class="t">${hl(t.text)}</div>
+        <div class="t">${hlT(t.text)}</div>
         <div class="meta">${lvTag(t.lv)}<span class="tag ${t.group==='물리'?'phy':''}">${esc(t.subj)}</span>
-          <span>${esc(t.c.univ)} ${hl(t.c.major)} · ${t.c.field}</span><span>사례 번호 ${t.c.no}</span>
+          <span>${hlM(t.c.univ)} ${hlM(t.c.major)} · ${t.c.field}</span><span>사례 번호 ${t.c.no}</span>
           <span class="acts"><button class="copy" title="복사" aria-label="복사">⧉</button><button class="star ${STARS.has(tid(t))?'on':''}" title="별표" aria-label="별표">${STARS.has(tid(t))?'★':'☆'}</button></span></div>
       </div>`).join('') || '<div class="empty">맞는 탐구 주제가 없습니다.</div>';
     $('more').innerHTML = rows.length > st.shown ? `<button>더 보기 (${rows.length-st.shown}개 남음)</button>` : '';
@@ -380,9 +389,9 @@ function render(){
         if ((!st.groups.size && !lvOn() && !terms().length && !st.starOnly) || topicOk(o)) ts.push(o);
       }));
       return `<div class="card case" data-no="${c.no}">
-        <div class="t">${hl(c.major)}</div>
+        <div class="t">${hlM(c.major)}</div>
         <div class="meta"><span>${esc(c.univ)}</span><span>${c.field}</span><span>${esc(c.track)}</span><span>사례 번호 ${c.no}</span></div>
-        <ul>${ts.slice(0,3).map(o=>`<li><b>${esc(o.subj)}</b> ${hl(o.text)} ${lvTag(o.lv)}</li>`).join('')}
+        <ul>${ts.slice(0,3).map(o=>`<li><b>${esc(o.subj)}</b> ${hlT(o.text)} ${lvTag(o.lv)}</li>`).join('')}
         ${ts.length>3?`<li>…외 ${ts.length-3}개</li>`:''}</ul>
       </div>`;
     }).join('') || '<div class="empty">맞는 사례가 없습니다.</div>';
@@ -395,11 +404,11 @@ function openCase(no, si, ti){
   const c = DATA.find(x => x.no == no);
   const seteuk = c.seteuk.length ? c.seteuk.map((s, k) => `
     <div class="subj ${k===si?'hit':''}"><b>${esc(s.subj)}</b>
-      <ul>${s.topics.map((t,j)=>`<li data-si="${k}" data-ti="${j}" class="${k===si&&j===ti?'pick':''}">${hl(t)} ${lvTag((s.lv||[])[j])}</li>`).join('')}</ul></div>`).join('')
+      <ul>${s.topics.map((t,j)=>`<li data-si="${k}" data-ti="${j}" class="${k===si&&j===ti?'pick':''}">${hlT(t)} ${lvTag((s.lv||[])[j])}</li>`).join('')}</ul></div>`).join('')
     : '<div class="subj">이 사례에는 과목별 탐구 주제가 적혀 있지 않습니다.</div>';
   const chang = c.chang.map(l => {
     const h = /^◦\s*[\[(]/.test(l) || /^◦\s*\S{1,4}\]/.test(l);
-    return `<div class="${h?'h':''}">${hl(l)}</div>`;
+    return `<div class="${h?'h':''}">${hlT(l)}</div>`;
   }).join('');
   $('panel').innerHTML = `
     <div class="top"><div><h2>${esc(c.major)}</h2>
@@ -475,6 +484,13 @@ $('lvseg').onclick = e => {
 };
 $('lmin').onchange = e => { st.lmin = +e.target.value; if (st.lmax < st.lmin) st.lmax = st.lmin; saveLv(); st.shown = PAGE; render(); };
 $('lmax').onchange = e => { st.lmax = +e.target.value; if (st.lmin > st.lmax) st.lmin = st.lmax; saveLv(); st.shown = PAGE; render(); };
+$('qmode').onclick = e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  st.qmode = b.dataset.m;
+  $('qmode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('q').placeholder = st.qmode === 'major' ? '학과 이름으로 찾기 (예: 반도체, 간호, 경영)' : '탐구 내용으로 찾기 (예: 반도체, 심리, 벡터)';
+  st.shown = PAGE; render(); $('q').focus();
+};
 $('fUniv').onchange = e => { st.univ = e.target.value; st.shown = PAGE; render(); };
 $('fMajor').onchange = e => { st.major = e.target.value; st.shown = PAGE; render(); };
 document.querySelector('.tabs').onclick = e => {
