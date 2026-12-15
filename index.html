@@ -53,9 +53,10 @@ header p.note{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(-
 .search input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
   background:var(--card);color:var(--ink);outline:none}
 .search input:focus{border-color:var(--acc)}
-.qmode{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
-.qmode button{border:0;background:none;color:var(--sub);font-size:14px;padding:4px 10px;border-radius:999px;cursor:pointer}
-.qmode button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.qrow{display:flex;gap:6px;align-items:stretch}
+.qrow input{flex:1;min-width:0}
+.qrow select{flex:none;font-size:15px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.is-home .qrow select{border-radius:999px;padding:0 12px;font-size:16px}
 .tabs{display:flex;gap:6px;margin:6px 0 4px}
 .tabs button{flex:1;padding:9px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);
   color:var(--sub);font-size:15px;font-weight:600;cursor:pointer}
@@ -173,8 +174,8 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
   </section>
 
   <div class="search">
-    <input id="q" type="search" placeholder="탐구 내용으로 찾기 (예: 반도체, 심리, 벡터)" autocomplete="off">
-    <div class="qmode" id="qmode"><span style="font-size:13px;color:var(--sub);align-self:center">찾을 곳</span><button data-m="topic" class="on">탐구 내용</button><button data-m="major">학과 이름</button></div>
+    <div class="qrow"><select id="qsel" aria-label="찾을 곳"><option value="topic">탐구 내용</option><option value="major">학과 이름</option></select>
+    <input id="q" type="search" placeholder="예: 반도체, 심리, 벡터" autocomplete="off"></div>
   </div>
 
   <div class="lvseg" id="lvseg"></div>
@@ -232,7 +233,7 @@ document.body.classList.add('is-home');
   };
 })();
 
-const META = {salt:'9DHv+cym6PlTkApoquHkrA==', iter:200000};
+const META = {salt:'Fh31HAdc/iroVMU2cv/qWQ==', iter:200000};
 function b64(s){ return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
 async function tryCode(code){
   const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
@@ -484,11 +485,9 @@ $('lvseg').onclick = e => {
 };
 $('lmin').onchange = e => { st.lmin = +e.target.value; if (st.lmax < st.lmin) st.lmax = st.lmin; saveLv(); st.shown = PAGE; render(); };
 $('lmax').onchange = e => { st.lmax = +e.target.value; if (st.lmin > st.lmax) st.lmin = st.lmax; saveLv(); st.shown = PAGE; render(); };
-$('qmode').onclick = e => {
-  const b = e.target.closest('[data-m]'); if (!b) return;
-  st.qmode = b.dataset.m;
-  $('qmode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  $('q').placeholder = st.qmode === 'major' ? '학과 이름으로 찾기 (예: 반도체, 간호, 경영)' : '탐구 내용으로 찾기 (예: 반도체, 심리, 벡터)';
+$('qsel').onchange = e => {
+  st.qmode = e.target.value;
+  $('q').placeholder = st.qmode === 'major' ? '예: 반도체, 간호, 경영' : '예: 반도체, 심리, 벡터';
   st.shown = PAGE; render(); $('q').focus();
 };
 $('fUniv').onchange = e => { st.univ = e.target.value; st.shown = PAGE; render(); };
