@@ -15,3 +15,4 @@
 - jetphysics.kr과 같은 테마: 메인 색 파랑(`--acc` #2f6fdf, 어두운 화면 #7fa8ff), 위쪽 밤하늘 띠
 - 위쪽 막대(`header.bar`) 안의 '뒤로 링크 → h1 → p.hint'를 physimul의 공통 테마 조각(`src/theme.html`, `<!--JET-THEME-->`)이 밤하늘 띠로 옮김. 조각을 고치면 여기에도 다시 붙여 넣기
 - `<!--MEADOW-->` 조각: 띠 아래 언덕에 등을 보이고 앉은 아이(SVG)와, 아이 앞 하늘로 떨어지는 별똥별(canvas, 1~3초마다). 처음 화면(`is-home`)에서만 보이고, 검색 결과를 볼 때는 띠가 얇아짐. 움직임 줄이기 설정이면 별똥별 하나를 멈춘 채로 그림
+- 화면 밝기: jetphysics.kr 공통 조각(physimul `src/dark.html`)이 띠 오른쪽 위 단추와 `jet-theme`(예전 `tse-theme`도 읽음)으로 정함. 이 화면은 자체 어두운 색을 쓰므로 `<html data-dark-native>`
