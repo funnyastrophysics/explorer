@@ -8,15 +8,15 @@
 <style>
 :root{color-scheme:light dark;
   --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --sub:#5b6474; --line:#e2e5ea;
-  --acc:#0f7b7b; --acc-soft:#e3f2f1; --phy:#c2410c; --phy-soft:#fdeee5;
+  --acc:#2f6fdf; --acc-soft:#e8f0fd; --phy:#c2410c; --phy-soft:#fdeee5;
   --mark:#fff2a8; --chip:#eef0f3;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){ --bg:#14171c; --card:#1d2128; --ink:#e8eaee; --sub:#9aa3b2; --line:#2e3440;
-    --acc:#4fc3c0; --acc-soft:#173332; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
+    --acc:#7fa8ff; --acc-soft:#1a2542; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
 }
 :root[data-theme="dark"]{ --bg:#14171c; --card:#1d2128; --ink:#e8eaee; --sub:#9aa3b2; --line:#2e3440;
-    --acc:#4fc3c0; --acc-soft:#173332; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
+    --acc:#7fa8ff; --acc-soft:#1a2542; --phy:#fb923c; --phy-soft:#3a2416; --mark:#5c5214; --chip:#262b33; }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
@@ -24,11 +24,10 @@ html,body{margin:0;background:var(--bg);color:var(--ink);
 .wrap{max-width:860px;margin:0 auto;padding:16px 16px 60px}
 header h1{font-size:22px;margin:4px 0 2px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
-.brand{border:0;background:none;color:var(--ink);font-size:18px;font-weight:800;padding:4px 0;cursor:pointer}
+.brand{border:0;background:none;color:var(--acc);font-size:15px;font-weight:700;padding:4px 0;cursor:pointer}
+.is-home .brand{visibility:hidden}
 .bar .right{display:flex;gap:6px}
 .bar .left{display:flex;align-items:center;gap:2px;min-width:0}
-.jhome{color:var(--ink);text-decoration:none;font-size:20px;line-height:1;padding:4px 8px 4px 0}
-.lock .jhome{display:inline-block;font-size:14px;margin-top:16px;color:var(--sub,#5b6475)}
 .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 .pill.on{border-color:#d4a017;color:#8a6500;font-weight:700}
 .ask{font-size:clamp(24px,6vw,30px);font-weight:500;text-align:center;margin:clamp(36px,9vh,80px) 0 18px;letter-spacing:-.02em}
@@ -156,7 +155,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .panel details summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:15px;margin:18px 0 8px}
 footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-height:1.7;word-break:keep-all}
 
-.lock{max-width:360px;margin:12vh auto 0;text-align:center}
+.lock{max-width:360px;margin:28px auto 0;padding:0 16px;text-align:center}
 .lock h2{font-size:24px;font-weight:600;margin:0 0 6px}
 .lock p{color:var(--sub);font-size:14px;margin:0 0 16px}
 .lock input{width:100%;font-size:17px;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-align:center}
@@ -166,15 +165,17 @@ footer{margin-top:30px;font-size:12px;color:var(--sub);text-align:center;line-he
 </head>
 <body>
 <div class="lock" id="lock" hidden>
-  <h2>탐구 주제 탐색기</h2>
+  <h2>수업 코드</h2>
   <p>수업 코드를 넣으면 열립니다.</p>
   <form id="lockf"><input id="lockcode" type="password" inputmode="text" autocomplete="off" placeholder="수업 코드"><button type="submit">열기</button></form>
   <div class="err" id="lockerr"></div>
-  <a class="jhome" href="/">← JET Physics 처음 화면</a>
 </div>
 <div class="wrap" id="app" hidden>
   <header class="bar">
-    <span class="left"><a class="jhome" href="/" aria-label="JET Physics 처음 화면" title="JET Physics 처음 화면">←</a><button class="brand" id="brand">탐구 주제 탐색기</button></span>
+    <a href="/">← JET Physics</a>
+    <h1>탐구 주제 탐색기</h1>
+    <p class="hint">합격한 선배들의 세특 탐구 주제를 과목·계열·학과로 찾아봐요</p>
+    <span class="left"><button class="brand" id="brand">‹ 처음으로</button></span>
     <span class="right"><button class="pill" id="starOnly" aria-label="별표한 주제">☆ <span id="starN">0</span></button><button class="theme" id="theme" aria-label="화면 밝기 바꾸기">자동</button></span>
   </header>
 
@@ -579,5 +580,131 @@ render();
 go('home');
 });
 </script>
+<!--JET-THEME 모든 하위 화면의 위쪽을 jetphysics.kr과 같은 밤하늘 띠로 바꿈. 고칠 때는 src/theme.html을 고치고 python3 src/theme.py-->
+<style>
+body{word-break:keep-all}
+.jt{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 85% 0%,#1d3270 0%,#11204a 50%,#0b1020 100%);color:#fff}
+.jt::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-220px;background:radial-gradient(circle,rgba(120,170,255,.28),rgba(120,170,255,0) 70%);animation:jtGlow 14s ease-in-out infinite alternate;pointer-events:none}
+.jt::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:linear-gradient(to bottom,rgba(244,246,249,0),var(--bg,#f4f6f9));pointer-events:none}
+.jt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.jt-in{position:relative;max-width:1000px;margin:0 auto;padding:12px 16px 30px}
+.jt .jt-back{display:inline-flex!important;align-items:center;gap:4px;color:#cfe0ff!important;text-decoration:none;font-size:13px!important;font-weight:700;padding:6px 12px!important;border-radius:999px;background:rgba(120,160,255,.14);border:1px solid rgba(140,175,255,.28);transition:background .2s}
+.jt .jt-back:hover{background:rgba(120,160,255,.26)}
+.jt h1{color:#fff;font-size:clamp(21px,5.2vw,28px);margin:14px 0 6px;letter-spacing:-.5px;font-weight:800;line-height:1.25}
+.jt h1,.jt .jt-hint{animation:jtUp .6s cubic-bezier(.2,.7,.2,1) both}
+.jt .jt-hint{color:#c8d3ea!important;margin:0!important;font-size:14px;line-height:1.6;max-width:62em;animation-delay:.08s}
+.jt .jt-hint b,.jt .jt-hint strong{color:#fff}
+.jt .jt-hint a{color:#9fc0ff}
+@keyframes jtUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jtGlow{to{transform:translate(-160px,60px)}}
+@media (prefers-reduced-motion:reduce){ .jt::before,.jt h1,.jt .jt-hint{animation:none} }
+</style>
+<script>
+(function(){
+  if (document.querySelector('.jt, .hero')) return;
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var src = w.querySelector(':scope > header') || w, h1 = src.querySelector(':scope > h1'); if (!h1) return;
+  var back = null, el = h1.previousElementSibling; while (el){ if (el.tagName === 'A'){ back = el; break; } el = el.previousElementSibling; }
+  var hint = h1.nextElementSibling; if (!(hint && hint.tagName === 'P')) hint = null;
+  var hd = document.createElement('header'); hd.className = 'jt'; hd.innerHTML = '<canvas aria-hidden="true"></canvas><div class="jt-in"></div>';
+  var inn = hd.lastChild;
+  if (back){ back.removeAttribute('style'); back.classList.add('jt-back'); inn.appendChild(back); }
+  inn.appendChild(h1); if (hint){ hint.classList.add('jt-hint'); inn.appendChild(hint); }
+  if (src !== w && !src.children.length) src.remove();
+  document.body.insertBefore(hd, document.body.firstChild);
+  // 별: 한 번만 그림(시뮬레이션 계산을 방해하지 않게)
+  var cv = hd.firstChild, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){ var r = hd.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+    cv.width = r.width * d; cv.height = r.height * d; var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); seed = 7;
+    for (var i = 0, n = Math.round(r.width * r.height / 1500); i < n; i++){ var x = rnd() * r.width, y = rnd() * r.height, z = rnd();
+      c.fillStyle = 'rgba(220,232,255,' + (.25 + z * .6).toFixed(2) + ')'; var s = z > .9 ? 1.8 : 1.1; c.fillRect(x, y, s, s); } }
+  draw(); window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(hd);
+})();
+</script>
+<!--/JET-THEME-->
+<!--MEADOW 탐구 주제 탐색기 띠: 언덕에 앉아 등을 보이는 아이와 앞 하늘로 떨어지는 별똥별(공통 테마 조각 다음에 둠)-->
+<style>
+.jt .scene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.jt .scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.jt .scene .hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:58px;display:block}
+.jt .scene .kid{position:absolute;bottom:38px;right:14%;width:70px;height:82px;display:block}
+.jt .scene .grass{position:absolute;bottom:34px;right:calc(14% - 22px);width:114px;height:22px;display:block}
+.jt.meadow .jt-in{padding-bottom:128px}
+@media (min-width:700px){ .jt .scene .hill{height:64px} .jt .scene .kid{width:92px;height:107px;bottom:44px;right:18%}
+  .jt .scene .grass{bottom:40px;right:calc(18% - 28px);width:148px;height:28px} .jt.meadow .jt-in{padding-bottom:116px} }
+/* 결과를 볼 때는 띠를 얇게, 그림은 숨김 */
+body:not(.is-home) .jt .scene,body:not(.is-home) .jt .jt-hint{display:none}
+body:not(.is-home) .jt.meadow .jt-in{padding-bottom:22px}
+body:not(.is-home) .jt h1{font-size:20px;margin:10px 0 0}
+</style>
+<script>
+(function(){
+  const hd = document.querySelector('header.jt'); if (!hd) return;
+  hd.classList.add('meadow');
+  const sc = document.createElement('div'); sc.className = 'scene'; sc.setAttribute('aria-hidden', 'true');
+  sc.innerHTML = '<canvas></canvas>'
+    // 언덕(가로로 늘어남)
+    + '<svg class="hill" viewBox="0 0 1000 64" preserveAspectRatio="none"><defs><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1430"/><stop offset="1" stop-color="#070b1a"/></linearGradient></defs>'
+    + '<path d="M0 46 C160 30 300 40 460 34 C600 28 700 10 820 12 C900 13 960 24 1000 30 V64 H0Z" fill="url(#hl)"/>'
+    + '<path d="M0 46 C160 30 300 40 460 34 C600 28 700 10 820 12 C900 13 960 24 1000 30" fill="none" stroke="rgba(150,185,255,.22)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>'
+    // 등을 보이고 앉은 아이(삐친 머리, 귀, 후드, 무릎을 감싼 팔). 가장자리에 하늘빛이 살짝 비침
+    + '<svg class="kid" viewBox="0 0 120 140"><defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(180,208,255,.95)"/><stop offset=".5" stop-color="rgba(160,195,255,.35)"/><stop offset=".85" stop-color="rgba(160,195,255,0)"/></linearGradient></defs>'
+    + '<g fill="#050813" stroke="url(#rim)" stroke-width="1.8" stroke-linejoin="round">'
+    + '<path d="M30 78 C32 64 44 58 60 58 C76 58 88 64 90 78 C97 85 100 96 98 107 L100 126 C101 134 94 138 86 138 H34 C26 138 19 134 20 126 L22 107 C20 96 23 85 30 78 Z"/>'
+    + '<path d="M43 63 C47 54 73 54 77 63 C70 68 50 68 43 63 Z" stroke-width="1.2"/>'
+    + '<circle cx="37" cy="39" r="5.5"/><circle cx="83" cy="39" r="5.5"/>'
+    + '<circle cx="60" cy="35" r="23"/>'
+    + '<path d="M57 13 C54 4 61 -1 68 3 C63 3 60 7 62 13 Z M64 13 C68 7 75 7 78 11 C73 10 69 12 67 15 Z" stroke-width="1.3"/>'
+    + '</g><rect x="50" y="54" width="20" height="6" fill="#050813"/>'
+    + '<path d="M24 112 C30 118 36 120 42 120 M96 112 C90 118 84 120 78 120" fill="none" stroke="rgba(160,195,255,.18)" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    // 풀잎
+    + '<svg class="grass" viewBox="0 0 160 30"><g fill="none" stroke="#0b1229" stroke-width="2.2" stroke-linecap="round"><path d="M8 30 Q10 18 6 10"/><path d="M14 30 Q15 20 20 13"/><path d="M30 30 Q28 22 32 16"/><path d="M128 30 Q126 18 131 9"/><path d="M136 30 Q139 21 144 17"/><path d="M150 30 Q149 22 146 15"/></g></svg>';
+  hd.insertBefore(sc, hd.querySelector('.jt-in'));
+  const cv = sc.firstChild, ctx = cv.getContext('2d');
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, ms = [], next = 0, tw = [];
+  function size(){ const r = sc.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; if (!W) return;
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    tw = []; for (let i = 0, n = Math.round(W * H / 9000); i < n; i++) tw.push({ x: Math.random() * W, y: Math.random() * (H - 60), p: Math.random() * 6.3, s: .8 + Math.random() * 1.8 }); }
+  size(); addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(sc);
+  // 별똥별: 하늘 위쪽에서 나와 아이 앞쪽 지평선을 향해 비스듬히 떨어짐
+  function spawn(t){
+    const kid = sc.querySelector('.kid').getBoundingClientRect(), base = sc.getBoundingClientRect();
+    const kx = kid.left - base.left + kid.width / 2, horizon = H - 52;
+    const tx = Math.max(20, Math.min(W - 20, kx + (Math.random() - .65) * W * .7)), ty = horizon - 10 - Math.random() * Math.min(60, H * .25);
+    const ang = (Math.random() < .5 ? -1 : 1) * (.35 + Math.random() * .5), dist = Math.min(W * .45, 140 + Math.random() * 160);
+    const sx = tx - Math.sin(ang) * dist, sy = ty - Math.cos(ang) * dist;
+    ms.push({ sx, sy, tx, ty, t0: t, dur: .7 + Math.random() * .6, len: 50 + Math.random() * 70, w: 1.2 + Math.random() * 1.2 });
+  }
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    for (const s of tw){ const a = .15 + .45 * (.5 + .5 * Math.sin(t * s.s + s.p)); ctx.fillStyle = 'rgba(225,235,255,' + a.toFixed(3) + ')'; ctx.fillRect(s.x, s.y, 1.6, 1.6); }
+    ms = ms.filter(m => t - m.t0 < m.dur + .35);
+    for (const m of ms){
+      if (t < m.t0) continue;
+      const u = Math.min(1, (t - m.t0) / m.dur), e = 1 - Math.pow(1 - u, 2), fade = u < 1 ? 1 : Math.max(0, 1 - (t - m.t0 - m.dur) / .35);
+      const hx = m.sx + (m.tx - m.sx) * e, hy = m.sy + (m.ty - m.sy) * e, L = Math.hypot(m.tx - m.sx, m.ty - m.sy), k = Math.min(m.len, L * e) / L;
+      const bx = hx - (m.tx - m.sx) * k, by = hy - (m.ty - m.sy) * k;
+      const g = ctx.createLinearGradient(bx, by, hx, hy); g.addColorStop(0, 'rgba(160,195,255,0)'); g.addColorStop(1, 'rgba(235,243,255,' + (.95 * fade).toFixed(3) + ')');
+      ctx.strokeStyle = g; ctx.lineWidth = m.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.stroke();
+      const r = 6 * fade, gl = ctx.createRadialGradient(hx, hy, 0, hx, hy, Math.max(.1, r)); gl.addColorStop(0, 'rgba(255,255,255,' + fade.toFixed(3) + ')'); gl.addColorStop(1, 'rgba(140,180,255,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(hx, hy, Math.max(.1, r), 0, 7); ctx.fill();
+    }
+  }
+  let vis = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hd);
+  if (still){ size(); if (W) { spawn(0); ms[0].dur = 1; draw(.7); } return; }
+  function loop(now){ const t = now / 1000;
+    if (vis && W && document.body.classList.contains('is-home')){
+      if (t > next){ spawn(t); if (Math.random() < .2) spawn(t + .15); next = t + 1.1 + Math.random() * 2.2; }
+      draw(t);
+    }
+    requestAnimationFrame(loop); }
+  next = performance.now() / 1000 + .6; requestAnimationFrame(loop);
+})();
+</script>
+<!--/MEADOW-->
 </body>
 </html>

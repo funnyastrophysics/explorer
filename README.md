@@ -9,3 +9,9 @@
   되살리기: `PRACTICE_CODE=수업코드 python3 backup/backup_crypt.py dec backup/작업자료.zip.enc 작업자료.zip` (`pip install cryptography` 필요)
 
 © 2026 이정태. Licensed under CC BY-NC 4.0. (비영리 교육 목적으로 사용 및 재가공이 가능합니다.)
+
+## 화면 모양 (2026-12-15)
+
+- jetphysics.kr과 같은 테마: 메인 색 파랑(`--acc` #2f6fdf, 어두운 화면 #7fa8ff), 위쪽 밤하늘 띠
+- 위쪽 막대(`header.bar`) 안의 '뒤로 링크 → h1 → p.hint'를 physimul의 공통 테마 조각(`src/theme.html`, `<!--JET-THEME-->`)이 밤하늘 띠로 옮김. 조각을 고치면 여기에도 다시 붙여 넣기
+- `<!--MEADOW-->` 조각: 띠 아래 언덕에 등을 보이고 앉은 아이(SVG)와, 아이 앞 하늘로 떨어지는 별똥별(canvas, 1~3초마다). 처음 화면(`is-home`)에서만 보이고, 검색 결과를 볼 때는 띠가 얇아짐. 움직임 줄이기 설정이면 별똥별 하나를 멈춘 채로 그림
